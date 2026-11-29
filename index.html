@@ -6,20 +6,48 @@
   <title>An cư, An lành, An tâm</title>
 
   <link rel="manifest" href="manifest.json">
-  <meta name="theme-color" content="#111827">
+  <!-- Đổi màu thanh trạng thái sang nền trắng -->
+  <meta name="theme-color" content="#FFFFFF">
 
+  <!-- Cấu hình iPhone: thanh pin/sóng chữ đen trên nền trắng, không đè nội dung -->
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="An cư">
   <link rel="apple-touch-icon" href="icon.png">
 
   <style>
-    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #111827; }
-    iframe { border: none; width: 100%; height: 100%; display: block; }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: #FFFFFF;
+    }
+    body {
+      /* Chừa đúng khoảng trống cho tai thỏ / Dynamic Island và thanh vuốt dưới */
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+      display: flex;
+      flex-direction: column;
+    }
+    iframe {
+      border: none;
+      width: 100%;
+      flex: 1;
+      display: block;
+      background: #FFFFFF;
+    }
   </style>
 </head>
 <body>
-  <iframe src="https://script.google.com/macros/s/AKfycbw8c5CAMzmNysYSu8FLZT723GR0clPzemS8DaPogKa2HxzsiokQqGoHck4iLsAsFPsG/exec" allow="camera; microphone; geolocation" allowfullscreen></iframe>
+  <iframe
+    src="https://script.google.com/macros/s/AKfycbw8c5CAMzmNysYSu8FLZT723GR0clPzemS8DaPogKa2HxzsiokQqGoHck4iLsAsFPsG/exec"
+    allow="camera; microphone; geolocation"
+    allowfullscreen>
+  </iframe>
+
   <script>
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('./sw.js').catch(() => {});
