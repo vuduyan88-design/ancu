@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>An cư, An lành, An tâm</title>
 
   <link rel="preconnect" href="https://script.google.com" crossorigin>
@@ -18,39 +18,32 @@
   <link rel="apple-touch-icon" href="icon.png">
 
   <style>
-    :root { --shell-bg: #F7F8FA; --shell-ink: #111827; }
-    [data-theme="dark"] { --shell-bg: #0F141E; --shell-ink: #F3F4F6; }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :root { --shell-bg: #F7F8FA; --shell-ink: #111827; --shell-muted: #6B7280; }
+    [data-theme="dark"] { --shell-bg: #0F141E; --shell-ink: #F3F4F6; --shell-muted: #9CA3AF; }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
       width: 100%;
+      height: 100vh;
       height: 100dvh;
       overflow: hidden;
       background: var(--shell-bg);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
-    /* Không đặt padding trên body để iframe & loader phủ kín 100% màn hình */
     iframe {
       border: none;
       width: 100%;
       height: 100%;
       display: block;
       background: var(--shell-bg);
-      opacity: 0;
-      transition: opacity 0.2s ease;
     }
-    iframe.ready { opacity: 1; }
-
-    /* Thẻ ẩn dùng để đo chính xác Safe Area của iPhone */
     #saProbe {
       position: fixed;
       inset: 0;
-      padding-top: env(safe-area-inset-top, 0px);
-      padding-bottom: env(safe-area-inset-bottom, 0px);
+      padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
       visibility: hidden;
       pointer-events: none;
       z-index: -1;
     }
-
     #splash {
       position: fixed;
       inset: 0;
@@ -60,6 +53,7 @@
       align-items: center;
       justify-content: center;
       gap: 14px;
+      padding: 20px;
       z-index: 10;
       transition: opacity 0.25s ease, visibility 0.25s ease;
     }
@@ -69,29 +63,42 @@
       background: var(--shell-ink); color: var(--shell-bg);
       display: grid; place-items: center; font-weight: 700; font-size: 20px;
     }
-    .splash-title { font-size: 16px; font-weight: 700; color: var(--shell-ink); }
+    .splash-title { font-size: 16px; font-weight: 700; color: var(--shell-ink); text-align: center; }
     .spinner {
       width: 22px; height: 22px;
-      border: 2.5px solid rgba(128,128,128,.25);
+      border: 2.5px solid rgba(128, 128, 128, 0.25);
       border-top-color: var(--shell-ink);
       border-radius: 50%;
       animation: spin 0.7s linear infinite;
+    }
+    .fallback-link {
+      display: none;
+      margin-top: 8px;
+      padding: 9px 16px;
+      border-radius: 10px;
+      background: var(--shell-ink);
+      color: var(--shell-bg);
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
     }
     @keyframes spin { to { transform: rotate(360deg); } }
   </style>
 </head>
 <body>
-  <div id="saProbe"></div>
+  <div id="saProbe" aria-hidden="true"></div>
 
   <div id="splash">
     <div class="splash-logo">19</div>
     <div class="splash-title">An cư, An lành, An tâm</div>
     <div class="spinner"></div>
+    <a id="fallbackBtn" class="fallback-link" href="https://script.google.com/macros/s/AKfycbw8c5CAMzmNysYSu8FLZT723GR0clPzemS8DaPogKa2HxzsiokQqGoHck4iLsAsFPsG/exec">Mở trực tiếp ứng dụng</a>
   </div>
 
   <iframe
     id="appFrame"
-    src="https://script.google.com/macros/s/AKfycbw8c5CAMzmNysYSu8FLZT723GR0clPzemS8DaPogKa2HxzsiokQqGoHck4iLsAsFPsG/exec"
+    src="DAN_LINK_WEBAPP_CUA_BAN_VAO_DAY"
+    title="An cư, An lành, An tâm"
     allow="camera; microphone; geolocation"
     allowfullscreen>
   </iframe>
@@ -101,6 +108,8 @@
     const splash = document.getElementById('splash');
     const probe = document.getElementById('saProbe');
     const metaTheme = document.getElementById('metaThemeColor');
+    const fallbackBtn = document.getElementById('fallbackBtn');
+    let isReady = false;
 
     function applyShellTheme(theme) {
       const isDark = theme === 'dark';
@@ -109,7 +118,6 @@
       try { localStorage.setItem('shell_theme_ancu', isDark ? 'dark' : 'light'); } catch (e) {}
     }
 
-    // Khởi tạo màu Splash đúng theo lần dùng gần nhất
     try {
       const saved = localStorage.getItem('shell_theme_ancu');
       if (saved) applyShellTheme(saved);
@@ -121,12 +129,13 @@
       frame.contentWindow.postMessage({
         type: 'SAFE_AREA',
         top: cs.paddingTop || '0px',
-        bottom: cs.paddingBottom || '0px'
+        right: cs.paddingRight || '0px',
+        bottom: cs.paddingBottom || '0px',
+        left: cs.paddingLeft || '0px'
       }, '*');
     }
 
     function hideSplash() {
-      frame.classList.add('ready');
       splash.classList.add('hide');
     }
 
@@ -134,6 +143,7 @@
       const d = e.data;
       if (!d || typeof d !== 'object') return;
       if (d.type === 'GAS_READY') {
+        isReady = true;
         sendSafeArea();
         hideSplash();
       } else if (d.type === 'THEME_CHANGE') {
@@ -146,9 +156,13 @@
       setTimeout(sendSafeArea, 350);
       hideSplash();
     });
+
     window.addEventListener('resize', sendSafeArea);
     window.addEventListener('orientationchange', () => setTimeout(sendSafeArea, 250));
-    setTimeout(hideSplash, 4000);
+    setTimeout(() => {
+      if (!isReady) fallbackBtn.style.display = 'inline-block';
+      hideSplash();
+    }, 3000);
 
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('./sw.js').catch(() => {});
