@@ -5,50 +5,135 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>An cư, An lành, An tâm</title>
 
-  <link rel="manifest" href="manifest.json">
-  <!-- Đổi màu thanh trạng thái sang nền trắng -->
-  <meta name="theme-color" content="#FFFFFF">
+  <!-- Tăng tốc kết nối tới Google Apps Script -->
+  <link rel="preconnect" href="https://script.google.com" crossorigin>
+  <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
+  <link rel="dns-prefetch" href="https://script.google.com">
 
-  <!-- Cấu hình iPhone: thanh pin/sóng chữ đen trên nền trắng, không đè nội dung -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#F7F8FA" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0F141E" media="(prefers-color-scheme: dark)">
+
+  <!-- Cấu hình iPhone đồng nhất màu nền -->
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="An cư">
   <link rel="apple-touch-icon" href="icon.png">
 
   <style>
-    * { box-sizing: border-box; }
+    :root {
+      --shell-bg: #F7F8FA;
+      --shell-ink: #111827;
+      --shell-muted: #6B7280;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --shell-bg: #0F141E;
+        --shell-ink: #F3F4F6;
+        --shell-muted: #9CA3AF;
+      }
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
-      margin: 0;
-      padding: 0;
       width: 100%;
       height: 100dvh;
       overflow: hidden;
-      background: #FFFFFF;
+      background: var(--shell-bg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
     body {
-      /* Chừa đúng khoảng trống cho tai thỏ / Dynamic Island và thanh vuốt dưới */
+      /* Chỉ chừa vùng tai thỏ phía trên, để nội dung tràn đẹp xuống sát đáy */
       padding-top: env(safe-area-inset-top);
-      padding-bottom: env(safe-area-inset-bottom);
       display: flex;
       flex-direction: column;
+      position: relative;
     }
     iframe {
       border: none;
       width: 100%;
       flex: 1;
       display: block;
-      background: #FFFFFF;
+      background: var(--shell-bg);
+      opacity: 0;
+      transition: opacity 0.25s ease;
     }
+    iframe.ready {
+      opacity: 1;
+    }
+
+    /* Màn hình chờ mượt mà giúp app phản hồi tức thì */
+    #splash {
+      position: fixed;
+      inset: 0;
+      background: var(--shell-bg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      z-index: 10;
+      transition: opacity 0.3s ease, visibility 0.3s ease;
+    }
+    #splash.hide {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .splash-logo {
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      background: var(--shell-ink);
+      color: var(--shell-bg);
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 20px;
+      letter-spacing: -0.02em;
+    }
+    .splash-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--shell-ink);
+    }
+    .spinner {
+      width: 22px;
+      height: 22px;
+      border: 2.5px solid rgba(128, 128, 128, 0.25);
+      border-top-color: var(--shell-ink);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
   </style>
 </head>
 <body>
+  <div id="splash">
+    <div class="splash-logo">19</div>
+    <div class="splash-title">An cư, An lành, An tâm</div>
+    <div class="spinner"></div>
+  </div>
+
   <iframe
+    id="appFrame"
     src="https://script.google.com/macros/s/AKfycbw8c5CAMzmNysYSu8FLZT723GR0clPzemS8DaPogKa2HxzsiokQqGoHck4iLsAsFPsG/exec"
     allow="camera; microphone; geolocation"
     allowfullscreen>
   </iframe>
 
   <script>
+    const frame = document.getElementById('appFrame');
+    const splash = document.getElementById('splash');
+
+    function hideSplash() {
+      frame.classList.add('ready');
+      splash.classList.add('hide');
+    }
+
+    frame.addEventListener('load', hideSplash);
+    // Dự phòng: tối đa 4 giây tự tắt màn hình chờ nếu mạng yếu
+    setTimeout(hideSplash, 4000);
+
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('./sw.js').catch(() => {});
     }
