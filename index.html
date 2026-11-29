@@ -5,34 +5,21 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>An cư, An lành, An tâm</title>
 
-  <!-- Tăng tốc kết nối tới Google Apps Script -->
   <link rel="preconnect" href="https://script.google.com" crossorigin>
   <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
   <link rel="dns-prefetch" href="https://script.google.com">
 
   <link rel="manifest" href="manifest.json">
-  <meta name="theme-color" content="#F7F8FA" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#0F141E" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" id="metaThemeColor" content="#F7F8FA">
 
-  <!-- Cấu hình iPhone đồng nhất màu nền -->
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="An cư">
   <link rel="apple-touch-icon" href="icon.png">
 
   <style>
-    :root {
-      --shell-bg: #F7F8FA;
-      --shell-ink: #111827;
-      --shell-muted: #6B7280;
-    }
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --shell-bg: #0F141E;
-        --shell-ink: #F3F4F6;
-        --shell-muted: #9CA3AF;
-      }
-    }
+    :root { --shell-bg: #F7F8FA; --shell-ink: #111827; }
+    [data-theme="dark"] { --shell-bg: #0F141E; --shell-ink: #F3F4F6; }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
       width: 100%;
@@ -41,27 +28,29 @@
       background: var(--shell-bg);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
-    body {
-      /* Chỉ chừa vùng tai thỏ phía trên, để nội dung tràn đẹp xuống sát đáy */
-      padding-top: env(safe-area-inset-top);
-      display: flex;
-      flex-direction: column;
-      position: relative;
-    }
+    /* Không đặt padding trên body để iframe & loader phủ kín 100% màn hình */
     iframe {
       border: none;
       width: 100%;
-      flex: 1;
+      height: 100%;
       display: block;
       background: var(--shell-bg);
       opacity: 0;
-      transition: opacity 0.25s ease;
+      transition: opacity 0.2s ease;
     }
-    iframe.ready {
-      opacity: 1;
+    iframe.ready { opacity: 1; }
+
+    /* Thẻ ẩn dùng để đo chính xác Safe Area của iPhone */
+    #saProbe {
+      position: fixed;
+      inset: 0;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      visibility: hidden;
+      pointer-events: none;
+      z-index: -1;
     }
 
-    /* Màn hình chờ mượt mà giúp app phản hồi tức thì */
     #splash {
       position: fixed;
       inset: 0;
@@ -72,34 +61,18 @@
       justify-content: center;
       gap: 14px;
       z-index: 10;
-      transition: opacity 0.3s ease, visibility 0.3s ease;
+      transition: opacity 0.25s ease, visibility 0.25s ease;
     }
-    #splash.hide {
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
-    }
+    #splash.hide { opacity: 0; visibility: hidden; pointer-events: none; }
     .splash-logo {
-      width: 56px;
-      height: 56px;
-      border-radius: 16px;
-      background: var(--shell-ink);
-      color: var(--shell-bg);
-      display: grid;
-      place-items: center;
-      font-weight: 700;
-      font-size: 20px;
-      letter-spacing: -0.02em;
+      width: 56px; height: 56px; border-radius: 16px;
+      background: var(--shell-ink); color: var(--shell-bg);
+      display: grid; place-items: center; font-weight: 700; font-size: 20px;
     }
-    .splash-title {
-      font-size: 16px;
-      font-weight: 700;
-      color: var(--shell-ink);
-    }
+    .splash-title { font-size: 16px; font-weight: 700; color: var(--shell-ink); }
     .spinner {
-      width: 22px;
-      height: 22px;
-      border: 2.5px solid rgba(128, 128, 128, 0.25);
+      width: 22px; height: 22px;
+      border: 2.5px solid rgba(128,128,128,.25);
       border-top-color: var(--shell-ink);
       border-radius: 50%;
       animation: spin 0.7s linear infinite;
@@ -108,6 +81,8 @@
   </style>
 </head>
 <body>
+  <div id="saProbe"></div>
+
   <div id="splash">
     <div class="splash-logo">19</div>
     <div class="splash-title">An cư, An lành, An tâm</div>
@@ -124,14 +99,55 @@
   <script>
     const frame = document.getElementById('appFrame');
     const splash = document.getElementById('splash');
+    const probe = document.getElementById('saProbe');
+    const metaTheme = document.getElementById('metaThemeColor');
+
+    function applyShellTheme(theme) {
+      const isDark = theme === 'dark';
+      document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+      metaTheme.setAttribute('content', isDark ? '#0F141E' : '#F7F8FA');
+      try { localStorage.setItem('shell_theme_ancu', isDark ? 'dark' : 'light'); } catch (e) {}
+    }
+
+    // Khởi tạo màu Splash đúng theo lần dùng gần nhất
+    try {
+      const saved = localStorage.getItem('shell_theme_ancu');
+      if (saved) applyShellTheme(saved);
+    } catch (e) {}
+
+    function sendSafeArea() {
+      if (!frame.contentWindow) return;
+      const cs = getComputedStyle(probe);
+      frame.contentWindow.postMessage({
+        type: 'SAFE_AREA',
+        top: cs.paddingTop || '0px',
+        bottom: cs.paddingBottom || '0px'
+      }, '*');
+    }
 
     function hideSplash() {
       frame.classList.add('ready');
       splash.classList.add('hide');
     }
 
-    frame.addEventListener('load', hideSplash);
-    // Dự phòng: tối đa 4 giây tự tắt màn hình chờ nếu mạng yếu
+    window.addEventListener('message', e => {
+      const d = e.data;
+      if (!d || typeof d !== 'object') return;
+      if (d.type === 'GAS_READY') {
+        sendSafeArea();
+        hideSplash();
+      } else if (d.type === 'THEME_CHANGE') {
+        applyShellTheme(d.theme);
+      }
+    });
+
+    frame.addEventListener('load', () => {
+      sendSafeArea();
+      setTimeout(sendSafeArea, 350);
+      hideSplash();
+    });
+    window.addEventListener('resize', sendSafeArea);
+    window.addEventListener('orientationchange', () => setTimeout(sendSafeArea, 250));
     setTimeout(hideSplash, 4000);
 
     if ('serviceWorker' in navigator) {
