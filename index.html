@@ -18,43 +18,41 @@
   <link rel="apple-touch-icon" href="icon.png">
 
   <style>
-    :root { --shell-bg: #F7F8FA; --shell-ink: #111827; --shell-muted: #6B7280; }
-    [data-theme="dark"] { --shell-bg: #0F141E; --shell-ink: #F3F4F6; --shell-muted: #9CA3AF; }
+    :root {
+      --shell-bg: #F7F8FA;
+      --shell-surface: #FFFFFF;
+      --shell-border: #E5E7EB;
+      --shell-ink: #111827;
+      --shell-muted: #6B7280;
+    }
+    [data-theme="dark"] {
+      --shell-bg: #0F141E;
+      --shell-surface: #171E2C;
+      --shell-border: #263042;
+      --shell-ink: #F3F4F6;
+      --shell-muted: #9CA3AF;
+    }
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
-      width: 100%;
-      height: 100vh;
-      height: 100dvh;
-      overflow: hidden;
-      background: var(--shell-bg);
+      width: 100%; height: 100vh; height: 100dvh;
+      overflow: hidden; background: var(--shell-bg);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
     iframe {
-      border: none;
-      width: 100%;
-      height: 100%;
-      display: block;
-      background: var(--shell-bg);
+      border: none; width: 100%; height: 100%;
+      display: block; background: var(--shell-bg);
     }
     #saProbe {
-      position: fixed;
-      inset: 0;
+      position: fixed; inset: 0;
       padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
-      visibility: hidden;
-      pointer-events: none;
-      z-index: -1;
+      visibility: hidden; pointer-events: none; z-index: -1;
     }
+
+    /* SPLASH SCREEN */
     #splash {
-      position: fixed;
-      inset: 0;
-      background: var(--shell-bg);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 14px;
-      padding: 20px;
-      z-index: 10;
+      position: fixed; inset: 0; background: var(--shell-bg);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 14px; padding: 20px; z-index: 10;
       transition: opacity 0.25s ease, visibility 0.25s ease;
     }
     #splash.hide { opacity: 0; visibility: hidden; pointer-events: none; }
@@ -68,21 +66,58 @@
       width: 22px; height: 22px;
       border: 2.5px solid rgba(128, 128, 128, 0.25);
       border-top-color: var(--shell-ink);
-      border-radius: 50%;
-      animation: spin 0.7s linear infinite;
-    }
-    .fallback-link {
-      display: none;
-      margin-top: 8px;
-      padding: 9px 16px;
-      border-radius: 10px;
-      background: var(--shell-ink);
-      color: var(--shell-bg);
-      font-size: 13px;
-      font-weight: 600;
-      text-decoration: none;
+      border-radius: 50%; animation: spin 0.7s linear infinite;
     }
     @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* BIOMETRIC LOCK OVERLAY (LẦN ĐĂNG NHẬP SAU) */
+    #bioLockScreen {
+      position: fixed; inset: 0; background: var(--shell-bg);
+      display: none; flex-direction: column; align-items: center; justify-content: center;
+      padding: 24px; z-index: 20; text-align: center;
+    }
+    #bioLockScreen.show { display: flex; }
+    .bio-card {
+      background: var(--shell-surface); border: 1px solid var(--shell-border);
+      border-radius: 20px; padding: 28px 22px; width: 100%; max-width: 360px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.08);
+    }
+    .bio-icon-wrap {
+      width: 60px; height: 60px; border-radius: 18px; margin: 0 auto 14px;
+      background: var(--shell-bg); border: 1px solid var(--shell-border);
+      display: grid; place-items: center; color: var(--shell-ink);
+    }
+    .bio-title { font-size: 17px; font-weight: 700; color: var(--shell-ink); margin-bottom: 6px; }
+    .bio-sub { font-size: 13px; color: var(--shell-muted); margin-bottom: 20px; line-height: 1.45; }
+    .s-btn {
+      width: 100%; padding: 12px 16px; border-radius: 11px; font-size: 14px; font-weight: 600;
+      border: 1px solid transparent; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .s-btn-primary { background: var(--shell-ink); color: var(--shell-bg); }
+    .s-btn-ghost { background: transparent; color: var(--shell-muted); margin-top: 8px; font-size: 13px; }
+
+    /* BOTTOM SHEET MỜI CÀI APP & BẬT SINH TRẮC HỌC */
+    .pwa-sheet {
+      position: fixed; left: 12px; right: 12px; bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+      max-width: 440px; margin: 0 auto; z-index: 30;
+      background: var(--shell-surface); color: var(--shell-ink);
+      border: 1px solid var(--shell-border); border-radius: 16px;
+      padding: 15px 16px; box-shadow: 0 14px 36px rgba(0,0,0,0.2);
+      display: none; flex-direction: column; gap: 10px;
+      animation: slideUp 0.25s ease;
+    }
+    .pwa-sheet.show { display: flex; }
+    .pwa-sheet-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .pwa-sheet-head b { font-size: 14.5px; display: block; margin-bottom: 3px; }
+    .pwa-sheet-head p { font-size: 12.5px; color: var(--shell-muted); line-height: 1.45; }
+    .pwa-close {
+      background: var(--shell-bg); border: 1px solid var(--shell-border); color: var(--shell-ink);
+      width: 30px; height: 30px; border-radius: 8px; font-size: 18px; cursor: pointer; flex-shrink: 0;
+    }
+    .pwa-sheet-actions { display: flex; gap: 8px; }
+    .pwa-sheet-actions .s-btn { padding: 9px 12px; font-size: 13px; }
+    .s-btn-outline { background: var(--shell-bg); color: var(--shell-ink); border-color: var(--shell-border); }
+    @keyframes slideUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
   </style>
 </head>
 <body>
@@ -92,7 +127,48 @@
     <div class="splash-logo">19</div>
     <div class="splash-title">An cư, An lành, An tâm</div>
     <div class="spinner"></div>
-    <a id="fallbackBtn" class="fallback-link" href="https://script.google.com/macros/s/AKfycbw8c5CAMzmNysYSu8FLZT723GR0clPzemS8DaPogKa2HxzsiokQqGoHck4iLsAsFPsG/exec">Mở trực tiếp ứng dụng</a>
+  </div>
+
+  <!-- Màn hình mở khóa nhanh bằng Vân tay / Face ID -->
+  <div id="bioLockScreen">
+    <div class="bio-card">
+      <div class="bio-icon-wrap">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M12 11c0 3.517-1.009 6.799-2.753 9.571m-3.44-2.04l.054-.09A13.916 13.916 0 008 11a4 4 0 118 0c0 1.017-.07 2.019-.203 3m-2.118 6.844A21.88 21.88 0 0015.171 17m3.839 1.132c.645-2.266.99-4.659.99-7.132A8 8 0 008 4.07M3 15.364c.64-1.319 1-2.8 1-4.364 0-1.457.39-2.823 1.07-4"/>
+        </svg>
+      </div>
+      <div class="bio-title" id="bioWelcomeTitle">Chào mừng quay lại</div>
+      <div class="bio-sub" id="bioWelcomeSub">Sử dụng Vân tay hoặc Khuôn mặt để đăng nhập nhanh</div>
+      <button type="button" class="s-btn s-btn-primary" onclick="unlockWithBiometrics()">Mở khóa bằng Vân tay / Khuôn mặt</button>
+      <button type="button" class="s-btn s-btn-ghost" onclick="fallbackToPinLogin()">Nhập mã PIN 6 số thủ công</button>
+    </div>
+  </div>
+
+  <!-- Hộp thoại mời bật Sinh trắc học sau khi đăng nhập PIN lần đầu -->
+  <div id="bioEnrollSheet" class="pwa-sheet">
+    <div class="pwa-sheet-head">
+      <div>
+        <b>Bật đăng nhập Vân tay / Khuôn mặt?</b>
+        <p id="bioEnrollDesc">Lần sau mở app bạn chỉ cần quét vân tay hoặc Face ID mà không cần nhập lại mã PIN.</p>
+      </div>
+      <button type="button" class="pwa-close" onclick="dismissBioEnroll()">&times;</button>
+    </div>
+    <div class="pwa-sheet-actions">
+      <button type="button" class="s-btn s-btn-primary" onclick="enrollBiometrics()">Bật ngay</button>
+      <button type="button" class="s-btn s-btn-outline" onclick="dismissBioEnroll()">Để sau</button>
+    </div>
+  </div>
+
+  <!-- Hộp thoại mời đưa biểu tượng ra màn hình chính sau khi đăng nhập -->
+  <div id="installSheet" class="pwa-sheet">
+    <div class="pwa-sheet-head">
+      <div>
+        <b>Cài ứng dụng "An cư" ra màn hình chính</b>
+        <p id="installDesc">Truy cập nhanh toàn màn hình như ứng dụng thật chỉ với 1 chạm.</p>
+      </div>
+      <button type="button" class="pwa-close" onclick="dismissInstallSheet()">&times;</button>
+    </div>
+    <div class="pwa-sheet-actions" id="installActions"></div>
   </div>
 
   <iframe
@@ -108,16 +184,18 @@
     const splash = document.getElementById('splash');
     const probe = document.getElementById('saProbe');
     const metaTheme = document.getElementById('metaThemeColor');
-    const fallbackBtn = document.getElementById('fallbackBtn');
-    let isReady = false;
 
+    let gasReady = false;
+    let deferredInstallPrompt = null;
+    let pendingSession = null; // { pin, role, title }
+
+    // --- 1. THEME & SAFE AREA ---
     function applyShellTheme(theme) {
       const isDark = theme === 'dark';
       document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
       metaTheme.setAttribute('content', isDark ? '#0F141E' : '#F7F8FA');
       try { localStorage.setItem('shell_theme_ancu', isDark ? 'dark' : 'light'); } catch (e) {}
     }
-
     try {
       const saved = localStorage.getItem('shell_theme_ancu');
       if (saved) applyShellTheme(saved);
@@ -135,19 +213,236 @@
       }, '*');
     }
 
-    function hideSplash() {
-      splash.classList.add('hide');
+    function hideSplash() { splash.classList.add('hide'); }
+
+    // --- 2. MÃ HÓA CỤC BỘ PIN BẰNG WEB CRYPTO + INDEXEDDB ---
+    const DB_NAME = 'ancu_sec_db', STORE_NAME = 'keys', BIO_STORAGE_KEY = 'ancu_bio_profile_v1';
+
+    function openKeyDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = () => req.result.createObjectStore(STORE_NAME);
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
     }
 
-    window.addEventListener('message', e => {
+    async function getOrCreateAesKey() {
+      const db = await openKeyDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        const store = tx.objectStore(STORE_NAME);
+        const getReq = store.get('pin_aes_key');
+        getReq.onsuccess = async () => {
+          if (getReq.result) return resolve(getReq.result);
+          try {
+            const key = await crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+            const tx2 = db.transaction(STORE_NAME, 'readwrite');
+            tx2.objectStore(STORE_NAME).put(key, 'pin_aes_key');
+            tx2.oncomplete = () => resolve(key);
+          } catch (err) { reject(err); }
+        };
+        getReq.onerror = () => reject(getReq.error);
+      });
+    }
+
+    function bufToB64(buf) {
+      return btoa(String.fromCharCode(...new Uint8Array(buf)));
+    }
+    function b64ToBuf(b64) {
+      const bin = atob(b64);
+      const arr = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+      return arr;
+    }
+
+    async function encryptPin(pin) {
+      const key = await getOrCreateAesKey();
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const encoded = new TextEncoder().encode(pin);
+      const cipher = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, encoded);
+      return { iv: bufToB64(iv), cipher: bufToB64(cipher) };
+    }
+
+    async function decryptPin(ivB64, cipherB64) {
+      const key = await getOrCreateAesKey();
+      const plain = await crypto.subtle.decrypt(
+        { name: 'AES-GCM', iv: b64ToBuf(ivB64) },
+        key,
+        b64ToBuf(cipherB64)
+      );
+      return new TextDecoder().decode(plain);
+    }
+
+    // --- 3. WEBAUTHN (VÂN TAY / KHUÔN MẶT) ---
+    function getSavedBio() {
+      try { return JSON.parse(localStorage.getItem(BIO_STORAGE_KEY) || 'null'); } catch (e) { return null; }
+    }
+    function clearSavedBio() {
+      try { localStorage.removeItem(BIO_STORAGE_KEY); } catch (e) {}
+    }
+
+    async function isBiometricSupported() {
+      if (!window.PublicKeyCredential || !window.crypto || !crypto.subtle) return false;
+      try {
+        return await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
+      } catch (e) { return false; }
+    }
+
+    async function enrollBiometrics() {
+      if (!pendingSession) return;
+      try {
+        const challenge = crypto.getRandomValues(new Uint8Array(32));
+        const userId = new TextEncoder().encode('ancu_' + pendingSession.title);
+        const cred = await navigator.credentials.create({
+          publicKey: {
+            challenge,
+            rp: { name: 'An cư, An lành, An tâm' },
+            user: {
+              id: userId,
+              name: pendingSession.title,
+              displayName: pendingSession.title
+            },
+            pubKeyCredParams: [
+              { type: 'public-key', alg: -7 },
+              { type: 'public-key', alg: -257 }
+            ],
+            authenticatorSelection: {
+              authenticatorAttachment: 'platform',
+              userVerification: 'required'
+            },
+            timeout: 60000
+          }
+        });
+
+        const enc = await encryptPin(pendingSession.pin);
+        localStorage.setItem(BIO_STORAGE_KEY, JSON.stringify({
+          credId: bufToB64(cred.rawId),
+          title: pendingSession.title,
+          iv: enc.iv,
+          cipher: enc.cipher
+        }));
+        dismissBioEnroll();
+        maybeShowInstallPrompt();
+      } catch (err) {
+        dismissBioEnroll();
+      }
+    }
+
+    function dismissBioEnroll() {
+      document.getElementById('bioEnrollSheet').classList.remove('show');
+      maybeShowInstallPrompt();
+    }
+
+    async function unlockWithBiometrics() {
+      const saved = getSavedBio();
+      if (!saved) return fallbackToPinLogin();
+      try {
+        const challenge = crypto.getRandomValues(new Uint8Array(32));
+        await navigator.credentials.get({
+          publicKey: {
+            challenge,
+            allowCredentials: [{
+              type: 'public-key',
+              id: b64ToBuf(saved.credId),
+              transports: ['internal']
+            }],
+            userVerification: 'required',
+            timeout: 60000
+          }
+        });
+
+        const pin = await decryptPin(saved.iv, saved.cipher);
+        document.getElementById('bioLockScreen').classList.remove('show');
+        if (frame.contentWindow) {
+          frame.contentWindow.postMessage({ type: 'BIO_LOGIN', pin: pin }, '*');
+        }
+      } catch (err) {
+        // Người dùng hủy quét vân tay -> giữ nguyên màn hình để bấm lại hoặc chọn nhập PIN
+      }
+    }
+
+    function fallbackToPinLogin() {
+      document.getElementById('bioLockScreen').classList.remove('show');
+    }
+
+    // --- 4. MỜI CÀI ĐẶT PWA SAU KHI ĐĂNG NHẬP ---
+    window.addEventListener('beforeinstallprompt', e => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+    });
+
+    function isStandaloneMode() {
+      return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    }
+
+    function isIOSDevice() {
+      return /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+    }
+
+    function maybeShowInstallPrompt() {
+      if (isStandaloneMode()) return;
+      if (sessionStorage.getItem('ancu_install_dismissed') === '1') return;
+
+      const sheet = document.getElementById('installSheet');
+      const desc = document.getElementById('installDesc');
+      const actions = document.getElementById('installActions');
+
+      if (deferredInstallPrompt) {
+        desc.textContent = 'Cài đặt ứng dụng về màn hình chính để mở nhanh 1 chạm không cần trình duyệt.';
+        actions.innerHTML = `<button type="button" class="s-btn s-btn-primary" onclick="triggerAndroidInstall()">Cài đặt ngay</button><button type="button" class="s-btn s-btn-outline" onclick="dismissInstallSheet()">Để sau</button>`;
+        sheet.classList.add('show');
+      } else if (isIOSDevice()) {
+        desc.innerHTML = 'Trên Safari, bấm biểu tượng <b>Chia sẻ</b> (ô vuông mũi tên lên ở cạnh dưới) → chọn <b>Thêm vào Màn hình chính</b>.';
+        actions.innerHTML = `<button type="button" class="s-btn s-btn-primary" onclick="dismissInstallSheet()">Đã hiểu</button>`;
+        sheet.classList.add('show');
+      }
+    }
+
+    async function triggerAndroidInstall() {
+      if (!deferredInstallPrompt) return dismissInstallSheet();
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      dismissInstallSheet();
+    }
+
+    function dismissInstallSheet() {
+      document.getElementById('installSheet').classList.remove('show');
+      try { sessionStorage.setItem('ancu_install_dismissed', '1'); } catch (e) {}
+    }
+
+    // --- 5. GIAO TIẾP VỚI GOOGLE APPS SCRIPT ---
+    window.addEventListener('message', async e => {
       const d = e.data;
       if (!d || typeof d !== 'object') return;
+
       if (d.type === 'GAS_READY') {
-        isReady = true;
+        gasReady = true;
         sendSafeArea();
         hideSplash();
+        const savedBio = getSavedBio();
+        if (savedBio) {
+          document.getElementById('bioWelcomeTitle').textContent = savedBio.title || 'Chào mừng quay lại';
+          document.getElementById('bioLockScreen').classList.add('show');
+        }
       } else if (d.type === 'THEME_CHANGE') {
         applyShellTheme(d.theme);
+      } else if (d.type === 'LOGIN_SUCCESS') {
+        pendingSession = { pin: d.pin, role: d.role, title: d.title || 'Tài khoản' };
+        const savedBio = getSavedBio();
+        const canBio = await isBiometricSupported();
+        if (canBio && (!savedBio || savedBio.title !== pendingSession.title)) {
+          document.getElementById('bioEnrollDesc').textContent =
+            `Bật Vân tay / Khuôn mặt cho ${pendingSession.title} để đăng nhập 1 chạm ở các lần sau.`;
+          document.getElementById('bioEnrollSheet').classList.add('show');
+        } else {
+          maybeShowInstallPrompt();
+        }
+      } else if (d.type === 'LOGIN_FAILED') {
+        // Nếu PIN đã bị Chủ nhà đổi trên Sheet, xóa cấu hình sinh trắc học cũ
+        clearSavedBio();
+        document.getElementById('bioLockScreen').classList.remove('show');
       }
     });
 
@@ -159,13 +454,7 @@
 
     window.addEventListener('resize', sendSafeArea);
     window.addEventListener('orientationchange', () => setTimeout(sendSafeArea, 250));
-    if (window.visualViewport) {
-      window.visualViewport.addEventListener('resize', sendSafeArea);
-    }
-    setTimeout(() => {
-      if (!isReady) fallbackBtn.style.display = 'inline-block';
-      hideSplash();
-    }, 3000);
+    setTimeout(hideSplash, 3500);
 
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('./sw.js').catch(() => {});
